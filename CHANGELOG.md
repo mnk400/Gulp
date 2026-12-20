@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2] - 2026-12-20
+
+### Changes
+- feat(ui): Move settings and About into a glass tray
+- feat(ui): Give the window a Liquid Glass background
+
+
 ## [0.2.1] - 2026-10-03
 
 ### Changes
