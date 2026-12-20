@@ -19,7 +19,7 @@ Gulp/
 │   ├── FeedView.swift         # The whole window: input bar, feed, footer, keyboard model
 │   ├── RunRowView.swift       # One row per run; the live run grows a third line
 │   ├── FaviconView.swift
-│   ├── Styles.swift           # Shared button styles and the live-run pulse
+│   ├── Styles.swift           # Window glass, shared button styles, the live-run pulse
 │   └── AboutView.swift
 └── GulpApp.swift              # AppDelegate owns the shared state; asks before quitting mid-download
 ```

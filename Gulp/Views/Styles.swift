@@ -2,10 +2,33 @@
 //  Styles.swift
 //  Gulp
 //
-//  The few interaction styles shared by the feed, footer, and settings popover.
+//  The window's background, and the few interaction styles shared by the feed,
+//  footer, and settings popover.
 //
 
 import SwiftUI
+
+/// Liquid Glass behind the whole window, toned a quarter of the way away from the
+/// text colour so rows stay readable over any wallpaper.
+///
+/// Glass loses that tone when the window is inactive, which leaves a failure's red
+/// text unreadable over something bright. The material goes solid then instead.
+struct WindowGlass: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appearsActive) private var appearsActive
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                if appearsActive {
+                    Color.clear
+                        .glassEffect(.regular.tint((colorScheme == .dark ? Color.black : .white).opacity(0.25)), in: .rect)
+                        .ignoresSafeArea()
+                }
+            }
+            .containerBackground(appearsActive ? AnyShapeStyle(.clear) : AnyShapeStyle(.ultraThinMaterial), for: .window)
+    }
+}
 
 /// Plain text or icon buttons that still answer a press. Plain buttons give no
 /// feedback at all, which makes inline actions like Retry feel dead.

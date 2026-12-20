@@ -130,7 +130,7 @@ struct RunRowView: View {
     private var backgroundFill: Color {
         if isEmphasized { return Color(nsColor: .selectedContentBackgroundColor) }
         // The system's unemphasized gray is opaque and made for flat tables; on
-        // the window's material it reads as a slab, so this tints with it instead.
+        // the window's glass it reads as a slab, so this tints with it instead.
         if isSelected { return .primary.opacity(0.08) }
         if isHovered { return .primary.opacity(0.045) }
         return .clear
@@ -138,8 +138,10 @@ struct RunRowView: View {
 
     // MARK: - Styles that yield to the selection
 
+    /// Secondary rather than tertiary: tertiary text is too faint on the window's
+    /// glass once something bright is behind it.
     private var meta: AnyShapeStyle {
-        isEmphasized ? AnyShapeStyle(.white.opacity(0.72)) : AnyShapeStyle(.tertiary)
+        isEmphasized ? AnyShapeStyle(.white.opacity(0.72)) : AnyShapeStyle(.secondary)
     }
 
     private var numbers: AnyShapeStyle {

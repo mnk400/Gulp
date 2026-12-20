@@ -67,7 +67,7 @@ struct FeedView: View {
             }
         }
         .ignoresSafeArea(.container, edges: .top)
-        .containerBackground(.ultraThinMaterial, for: .window)
+        .modifier(WindowGlass())
         .background(WindowConfigurator(barHeight: 64))
         .onReceive(activityTimer) { _ in updateStallMessage() }
         .onChange(of: settings.outputDirectory, initial: true) {
@@ -150,11 +150,13 @@ struct FeedView: View {
             if isFocused, let suggestion = clipboardSuggestion {
                 ReturnKeycap()
                     .transition(.blurReplace)
-                Text("to download \(Text(shortened(suggestion)).foregroundStyle(.secondary))")
-                    .foregroundStyle(.tertiary)
+                // `Color.secondary`, since plain `.secondary` would be taken relative
+                // to the dimmed style around it and come out fainter still.
+                Text("to download \(Text(shortened(suggestion)).foregroundStyle(Color.secondary))")
+                    .foregroundStyle(.secondary.opacity(0.75))
             } else {
                 Text("Paste a gallery or image link…")
-                    .foregroundStyle(isFocused ? .secondary : .tertiary)
+                    .foregroundStyle(.secondary.opacity(isFocused ? 1 : 0.75))
             }
         }
         .font(.system(size: 15.5))
@@ -248,7 +250,7 @@ struct FeedView: View {
                 .padding(.bottom, 5)
             Text("Paste a gallery or image link above. Anything gallery-dl supports works here.")
                 .font(.system(size: 12.5))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .frame(maxWidth: 280)
