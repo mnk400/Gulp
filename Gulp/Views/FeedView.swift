@@ -15,14 +15,12 @@ struct FeedView: View {
     @Environment(UserSettings.self) private var settings
     @Environment(HistoryManager.self) private var historyManager
     @Environment(GalleryDLRunner.self) private var runner
-    @Environment(\.openWindow) private var openWindow
 
     @State private var selection: UUID?
     @State private var expandedLogs: Set<UUID> = []
     @State private var scrollTarget: UUID?
     @State private var stallMessage: String?
     @State private var clipboardSuggestion: String?
-    @State private var showSettings = false
     /// Cached: the body re-runs for every line gallery-dl prints, and the
     /// display-name lookup goes to the filesystem.
     @State private var displayPath = ""
@@ -31,6 +29,9 @@ struct FeedView: View {
 
     private enum Focus { case field, feed }
     @FocusState private var focus: Focus?
+    @State private var focusBeforeTray: Focus?
+    @State private var cursor: TextSelection?
+    @State private var cursorBeforeTray: TextSelection?
 
     private let activityTimer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
@@ -66,6 +67,9 @@ struct FeedView: View {
                 focus = .field
             }
         }
+        // Out of reach of Tab, too, while the tray is over it.
+        .disabled(uiState.tray != nil)
+        .overlay { SettingsTray() }
         .ignoresSafeArea(.container, edges: .top)
         .modifier(WindowGlass())
         .background(WindowConfigurator(barHeight: 64))
@@ -81,6 +85,25 @@ struct FeedView: View {
         // arrives — a click here does what ↑ from the top row already does.
         .onChange(of: focus) { _, focus in
             if focus == .field { selection = nil }
+        }
+        // The tray takes the keyboard while it's open; otherwise Delete or Space
+        // would still act on a selected row behind it.
+        .onChange(of: uiState.tray != nil) { _, isOpen in
+            if isOpen {
+                focusBeforeTray = focus
+                cursorBeforeTray = focus == .field ? cursor : nil
+                focus = nil
+            } else {
+                // A step later: the window behind can't take focus until it's enabled again.
+                Task {
+                    focus = focusBeforeTray
+                    // A field given focus selects all its text, so the next key would
+                    // replace a half-typed link.
+                    guard let cursorBeforeTray else { return }
+                    await Task.yield()
+                    cursor = cursorBeforeTray
+                }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)) { _ in
             isFullScreen = true
@@ -113,7 +136,7 @@ struct FeedView: View {
                 if uiState.url.isEmpty {
                     placeholder
                 }
-                TextField("", text: $uiState.url)
+                TextField("", text: $uiState.url, selection: $cursor)
                     .textFieldStyle(.plain)
                     .font(.system(size: 15.5))
                     .focused($focus, equals: .field)
@@ -306,108 +329,13 @@ struct FeedView: View {
             .fixedSize(horizontal: false, vertical: true)
             .help("Downloads are saved here")
 
-            Spacer(minLength: 8)
-
-            Button {
-                showSettings.toggle()
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-            }
-            .buttonStyle(HoverHighlightButtonStyle())
-            .help("Settings")
-            .popover(isPresented: $showSettings, arrowEdge: .top) {
-                settingsPopover
-            }
+            // Room for the settings gear, which sits over the footer in `SettingsTray`.
+            Spacer(minLength: 40)
         }
         // The controls carry their own 7pt hover inset, so the edges sit 7pt in
         // from the ledger's 16pt column.
         .padding(.horizontal, 9)
         .frame(height: 38)
-    }
-
-    /// Three preferences, gallery-dl's status, and About. The destination lives
-    /// in the footer, so it isn't repeated here.
-    private var settingsPopover: some View {
-        @Bindable var settings = settings
-        let isInstalled = GalleryDLRunner.findExecutable() != nil
-
-        return VStack(alignment: .leading, spacing: 0) {
-            popoverHeader("Downloads")
-
-            VStack(spacing: 8) {
-                settingToggle("Skip existing files", $settings.skipExisting)
-                settingToggle("Save metadata", $settings.saveMetadata)
-                settingToggle("Notify when finished", $settings.showNotifications)
-            }
-            .padding(.horizontal, 7)
-
-            popoverDivider
-
-            HStack(spacing: 7) {
-                Circle()
-                    .fill(isInstalled ? Color.green : .red)
-                    .frame(width: 7, height: 7)
-                Text(isInstalled ? "gallery-dl installed" : "gallery-dl not found")
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 8)
-                if isInstalled {
-                    Button("Edit Config…") { ConfigManager.openInEditor() }
-                        .buttonStyle(HoverHighlightButtonStyle())
-                        .foregroundStyle(Color.accentColor)
-                        .padding(.trailing, -7)
-                }
-            }
-            .padding(.horizontal, 7)
-            .frame(minHeight: 24)
-
-            if !isInstalled {
-                Text("Install it with `brew install gallery-dl`")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
-                    .padding(.horizontal, 7)
-                    .padding(.top, 2)
-            }
-
-            popoverDivider
-
-            Button("About Gulp") {
-                showSettings = false
-                openWindow(id: "about")
-            }
-            .buttonStyle(HoverHighlightButtonStyle(fillsWidth: true))
-        }
-        .toggleStyle(.switch)
-        .controlSize(.small)
-        .font(.system(size: 12.5))
-        .padding(9)
-        .frame(width: 300)
-    }
-
-    private func popoverHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 7)
-            .padding(.top, 2)
-            .padding(.bottom, 7)
-    }
-
-    private var popoverDivider: some View {
-        Divider()
-            .padding(.horizontal, 7)
-            .padding(.vertical, 8)
-    }
-
-    /// Switch-style toggles right-align their own label outside a Form, so the row
-    /// is laid out explicitly instead.
-    private func settingToggle(_ title: String, _ isOn: Binding<Bool>) -> some View {
-        HStack(spacing: 12) {
-            Text(title)
-            Spacer(minLength: 0)
-            Toggle(title, isOn: isOn).labelsHidden()
-        }
     }
 
     private func chooseDestination() {

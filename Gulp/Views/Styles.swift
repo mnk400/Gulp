@@ -3,7 +3,7 @@
 //  Gulp
 //
 //  The window's background, and the few interaction styles shared by the feed,
-//  footer, and settings popover.
+//  footer, and settings tray.
 //
 
 import SwiftUI
@@ -45,21 +45,18 @@ struct PressableButtonStyle: ButtonStyle {
 /// toolbar items do. Used where a bare label wouldn't read as clickable.
 struct HoverHighlightButtonStyle: ButtonStyle {
     var cornerRadius: CGFloat = 6
-    var fillsWidth = false
 
     func makeBody(configuration: Configuration) -> some View {
-        HoverHighlight(configuration: configuration, cornerRadius: cornerRadius, fillsWidth: fillsWidth)
+        HoverHighlight(configuration: configuration, cornerRadius: cornerRadius)
     }
 
     private struct HoverHighlight: View {
         let configuration: Configuration
         let cornerRadius: CGFloat
-        let fillsWidth: Bool
         @State private var isHovered = false
 
         var body: some View {
             configuration.label
-                .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 4)
                 .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

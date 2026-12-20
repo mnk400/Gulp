@@ -13,6 +13,9 @@ class UIState {
     // Text input
     var url: String = ""
 
+    // The settings tray's page, nil while it's closed. Kept here so the app menu can open it.
+    var tray: TrayPage?
+
     // Download progress state
     var isDownloading: Bool = false
     var currentFile: String = ""

@@ -6,12 +6,18 @@
 import SwiftUI
 import UserNotifications
 
-struct AboutCommand: View {
+/// About and Settings are pages of the window's tray, so their menu items bring the
+/// window forward, or open it again, and show the page there.
+struct TrayCommand: View {
+    let title: String
+    let page: TrayPage
+    let uiState: UIState
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("About Gulp") {
-            openWindow(id: "about")
+        Button(title) {
+            openWindow(id: "main")
+            uiState.tray = page
         }
     }
 }
@@ -51,6 +57,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
+    /// A single-window app quits with its window by default; here a download carries on.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
     func applicationWillTerminate(_ notification: Notification) {
         historyManager.flush()
     }
@@ -75,7 +84,8 @@ struct GulpApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        // One window: a second would share this one's link field, tray and live run.
+        Window("Gulp", id: "main") {
             FeedView()
                 .frame(minWidth: 460, minHeight: 380)
                 .environment(appDelegate.uiState)
@@ -97,16 +107,12 @@ struct GulpApp: App {
                     .disabled(!appDelegate.uiState.isDownloading)
             }
             CommandGroup(replacing: .appInfo) {
-                AboutCommand()
+                TrayCommand(title: "About Gulp", page: .about, uiState: appDelegate.uiState)
+            }
+            CommandGroup(replacing: .appSettings) {
+                TrayCommand(title: "Settings…", page: .settings, uiState: appDelegate.uiState)
+                    .keyboardShortcut(",", modifiers: .command)
             }
         }
-
-        #if os(macOS)
-        Window("About Gulp", id: "about") {
-            AboutView()
-        }
-        .windowResizability(.contentSize)
-        .windowStyle(.hiddenTitleBar)
-        #endif
     }
 }

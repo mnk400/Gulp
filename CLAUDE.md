@@ -1,7 +1,7 @@
 # Claude.md
 
 ## Overview
-Gulp is a macOS GUI wrapper for gallery-dl: one window with a link field that doubles as the title bar, a feed of past downloads, and a footer holding the destination and a settings popover.
+Gulp is a macOS GUI wrapper for gallery-dl: one window with a link field that doubles as the title bar, a feed of past downloads, and a footer holding the destination and a gear that grows into the settings tray.
 
 ## Architecture
 ```
@@ -19,8 +19,8 @@ Gulp/
 │   ├── FeedView.swift         # The whole window: input bar, feed, footer, keyboard model
 │   ├── RunRowView.swift       # One row per run; the live run grows a third line
 │   ├── FaviconView.swift
-│   ├── Styles.swift           # Window glass, shared button styles, the live-run pulse
-│   └── AboutView.swift
+│   ├── Styles.swift           # Window glass, shared button and disclosure styles, the live-run pulse
+│   └── SettingsTray.swift     # The gear and the glass tray it grows into: settings, About
 └── GulpApp.swift              # AppDelegate owns the shared state; asks before quitting mid-download
 ```
 
