@@ -38,12 +38,12 @@ echo "Taking pictures. Leave the mouse and keyboard alone…"
 # The video's first frame stands in for it until it plays.
 mov="$work/raw/download.mov"
 ffmpeg -v error -y -i "$mov" -frames:v 1 "$work/window.png"
-cwebp -quiet -q 88 -sharp_yuv "$work/window.png" -o "$out/window.webp"
+cwebp -quiet -q 94 -sharp_yuv "$work/window.png" -o "$out/window.webp"
 
 for png in "$work"/raw/*.png; do
     # From the display's colours to the web's.
     sips --matchTo '/System/Library/ColorSync/Profiles/sRGB Profile.icc' "$png" >/dev/null
-    cwebp -quiet -q 88 -sharp_yuv "$png" -o "$out/$(basename "$png" .png).webp"
+    cwebp -quiet -q 94 -sharp_yuv "$png" -o "$out/$(basename "$png" .png).webp"
 done
 
 # The end fades into the first frame, so the loop has no jump.
@@ -52,7 +52,7 @@ ffmpeg -v error -y -i "$mov" -an -filter_complex "
     [0:v]fps=30,settb=1/30,split[whole][start];
     [start]trim=end_frame=1,loop=loop=18:size=1,setpts=N,settb=1/30[first];
     [whole][first]xfade=transition=fade:duration=0.4:offset=$(echo "$length - 0.5" | bc)" \
-    -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p \
+    -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p \
     -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart "$out/download.mp4"
 
 echo "Done: $out"

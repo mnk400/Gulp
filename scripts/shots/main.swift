@@ -83,13 +83,16 @@ let minute = 60.0, hour = 3600.0, day = 86400.0
     .done("https://www.wikiart.org/en/utagawa-hiroshige", "wikiart/Utagawa Hiroshige", 4 * day, files: 96, mb: 71.8),
     .done("https://www.tumblr.com/tinytrains", "tumblr/tinytrains", 5 * day, files: 120, mb: 96.7),
     .done("https://upload.wikimedia.org/moon-map-1647.jpg", "directlink", 6 * day, files: 1, mb: 3.1),
+    .done("https://www.flickr.com/photos/harbour/albums/lighthouses", "flickr/Lighthouses", 7 * day, files: 212, mb: 684.3),
+    .done("https://imgur.com/a/cabins", "imgur/Cabins in the snow", 8 * day, files: 14, mb: 22.6),
 ]
 
-/// Three, as many as fit whole above the edge of the picture.
+/// Four, as many as fit whole above the edge of the picture.
 @MainActor let again: [Run] = [
     .done("https://www.flickr.com/photos/harbour/albums/lighthouses", "flickr/Lighthouses", 20, files: 226, skipped: 212, mb: 41.2),
     .done("https://www.flickr.com/photos/harbour/albums/lighthouses", "flickr/Lighthouses", 7 * day, files: 212, mb: 684.3),
     .done("https://www.tumblr.com/tinytrains", "tumblr/tinytrains", 8 * day, files: 120, mb: 96.7),
+    .done("https://imgur.com/a/cabins", "imgur/Cabins in the snow", 9 * day, files: 14, mb: 22.6),
 ]
 
 // MARK: - The stage
@@ -393,19 +396,20 @@ extension Data {
     }
     try await gulp.quit()
 
-    // The close-ups: Gulp at its narrowest, with the same strip of painting on every side.
+    // The close-ups, with the same strip of painting on every side. The site opens them 640 wide, so they're
+    // taken at that size: any smaller and they'd be stretched.
 
     // A failed download with its log open.
-    gulp = try await open(failure, stage: CGSize(width: 540, height: 635), look: CGPoint(x: 1, y: 0),
-                          window: CGSize(width: 460, height: 555), inset: CGPoint(x: 40, y: 40))
+    gulp = try await open(failure, stage: CGSize(width: 640, height: 752), look: CGPoint(x: 1, y: 0),
+                          window: CGSize(width: 560, height: 672), inset: CGPoint(x: 40, y: 40))
     try await gulp.perform("Show Log")
     try await Task.sleep(for: .seconds(1))
     try shoot(gulp, "logs.png")
     try await gulp.quit()
 
     // The same link twice. The window runs off the bottom.
-    gulp = try await open(again, stage: CGSize(width: 540, height: 270), look: CGPoint(x: 1, y: 1),
-                          window: CGSize(width: 460, height: 380), inset: CGPoint(x: 40, y: 40))
+    gulp = try await open(again, stage: CGSize(width: 640, height: 320), look: CGPoint(x: 1, y: 1),
+                          window: CGSize(width: 560, height: 420), inset: CGPoint(x: 40, y: 40))
     try shoot(gulp, "again.png")
     try await gulp.quit()
 }
