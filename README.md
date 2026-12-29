@@ -10,10 +10,9 @@ Gallery-DL is a command-line program to download image galleries and collections
 
 ### Using Brew
 ```
-brew tap manik/tap https://github.com/mnk400/homebrew-tap
-brew install --cask gulp --no-quarantine
+brew install --cask mnk400/tap/gulp
 ```
-> **Note:** `--no-quarantine` is required because the app is not notarized as of right now.
+> **Note:** The app is not notarized, so macOS blocks it the first time. Open it once, then go to System Settings > Privacy & Security and click Open Anyway, or run `xattr -cr /Applications/Gulp.app`.
 
 ### Using Releases
 1. Download the latest `.dmg` from [Releases](../../releases)
