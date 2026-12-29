@@ -55,8 +55,8 @@ brew install --cask gulp --no-quarantine
 
 ## Screenshots
 
-![](Assets/ui.png)
-![](Assets/ui-2.png)
+<img src="Assets/window.webp" width="720" alt="Gulp's window with a list of finished downloads from Flickr, Pinterest, WikiArt, Imgur and Wikimedia">
+<img src="Assets/logs.webp" width="480" alt="A failed download with its gallery-dl log open, and links to fix the config">
 
 ## License
 
