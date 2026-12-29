@@ -48,5 +48,10 @@ To try downloads without touching the real destination, launch with an argument 
 
 History and config live in `~/Library/Application Support/GalleryDL/`.
 
+## Screenshots
+`scripts/shots.sh [folder]` retakes the pictures and the demo video used on manik.cc/apps/gulp: the real app, with made-up history, in front of a painting. It takes over the screen for about half a minute.
+
+**After a change that visibly alters the window, a row, an open log or the footer, run it and look at the results.** For the website, pass its folder: `scripts/shots.sh ~/Projects/mnk400.github.io/public/assets/images/apps/gulp/shots`. `scripts/shots/main.swift` holds the made-up history, encoded like `DownloadRun`; change both together.
+
 ## Releases
 Pushing to `main` runs `.github/workflows/release.yml`. It bumps the patch version, writes the CHANGELOG from commit subjects, and publishes. Keep commit subjects readable as changelog lines.
